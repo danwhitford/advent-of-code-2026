@@ -50,18 +50,18 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to open input file. %v", err)
 	}
+	defer input_file.Close()
 	input_reader := bufio.NewReader(input_file)
+
 	buffed_out := bufio.NewWriter(os.Stdout)
+	defer buffed_out.Flush()
+
 	switch part {
 	case 1:
 		days[day-1].Part1(input_reader, buffed_out)
 	case 2:
 		days[day-1].Part2(input_reader, buffed_out)
 	}
-	err = buffed_out.Flush()
-	if err != nil {
-		log.Fatalf("failed to flush. %v", err)
-	}
 
-	fmt.Println("ok")
+	fmt.Fprintln(buffed_out, "ok")
 }
