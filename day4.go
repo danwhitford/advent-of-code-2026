@@ -21,9 +21,7 @@ func RepeatsWithPartial(s string, pattern string) bool {
 	return true
 }
 
-func SmallestPattern(barcode string) int {
-	// fmt.Println("trying", barcode)
-	// Special case all ?
+func SmallestPattern_Old(barcode string) int {
 	var letters bool
 	for _, r := range barcode {
 		if r != '?' {
@@ -47,7 +45,7 @@ func SmallestPattern(barcode string) int {
 					continue
 				}
 				barsl[i] = c
-				sp := SmallestPattern(string(barsl))
+				sp := SmallestPattern_Old(string(barsl))
 				if sp < smallest {
 					smallest = sp
 				}
@@ -58,7 +56,6 @@ func SmallestPattern(barcode string) int {
 		return smallest
 	}
 
-	// fmt.Println(barcode, "is complete")
 	pattern := string(barcode[0])
 	for {
 		if RepeatsWithPartial(barcode, pattern) {
@@ -67,6 +64,30 @@ func SmallestPattern(barcode string) int {
 		pattern += string(barcode[len(pattern)])
 	}
 	return len(pattern)
+}
+
+func SmallestPattern(barcode string) int {
+	for guess_l := 1; guess_l < len(barcode); guess_l += 1 {
+		pattern := []rune(barcode[:guess_l])
+
+		match := true
+		for i, c := range barcode {
+			pi := i % len(pattern)
+			if c != '?' && pattern[pi] == '?' {
+				pattern[pi] = c
+			} else if c != '?' && c != pattern[pi] {
+				// Pattern doesn' match
+				match = false
+				break
+			}
+		}
+
+		// Pattern matches
+		if match {
+			return guess_l
+		}
+	}
+	return len(barcode)
 }
 
 func (d Day4) Part1(r io.Reader, w io.Writer) {

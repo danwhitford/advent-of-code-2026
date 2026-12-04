@@ -45,17 +45,16 @@ func TestDay4Part1_RealInput(t *testing.T) {
 	got := w.String()
 	if got != "8046\n" {
 		t.Fatalf("want '8046' got '%v'", got)
-	} 
+	}
 }
 
-func TestRepeatsWithPartial(t * testing.T) {
+func TestRepeatsWithPartial(t *testing.T) {
 	barcode := "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
 	pattern := "rrovbrgogryybvro"
 	if !aoc.RepeatsWithPartial(barcode, pattern) {
 		t.Fatal("Shuold be true!")
 	}
 }
-
 
 func TestDay4Part2(t *testing.T) {
 	barcodes := `rro??
@@ -81,4 +80,3 @@ b?g??
 		t.Fatalf("want '16' got '%v'", got)
 	}
 }
-
