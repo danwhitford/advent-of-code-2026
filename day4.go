@@ -14,7 +14,7 @@ var colours = []byte("roygbv")
 
 func RepeatsWithPartial(s string, pattern string) bool {
 	for i, c := range s {
-		if byte(c) != pattern[i%len(pattern)] {
+		if c != '?' && byte(c) != pattern[i%len(pattern)] {
 			return false
 		}
 	}
