@@ -37,6 +37,9 @@ func TestDay4Part1(t *testing.T) {
 func TestDay4Part1_RealInput(t *testing.T) {
 	r, err := os.Open("inputs/day4")
 	if err != nil {
+		if os.IsNotExist(err) {
+			t.SkipNow()
+		}
 		t.Fatal(err)
 	}
 	var d aoc.Day4
