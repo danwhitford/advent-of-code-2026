@@ -2,8 +2,6 @@ package main
 
 import "io"
 
-type Day8 struct{}
+func Day8Part1(r io.Reader, w io.Writer) {}
 
-func (d Day8) Part1(r io.Reader, w io.Writer) {}
-
-func (d Day8) Part2(r io.Reader, w io.Writer) {}
+func Day8Part2(r io.Reader, w io.Writer) {}

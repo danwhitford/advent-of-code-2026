@@ -1,7 +1,6 @@
-package main_test
+package main
 
 import (
-	aoc "advent-of-code-2026"
 	"bytes"
 	"strings"
 	"testing"
@@ -69,8 +68,7 @@ func TestDay3Part2(t *testing.T) {
 	for i, grid := range grids {
 		r := strings.NewReader(grid)
 		var w bytes.Buffer
-		var d aoc.Day3
-		d.Part2(r, &w)
+		Day3Part2(r, &w)
 		got := strings.TrimSpace(w.String())
 		if wants[i] != got {
 			t.Fatalf("want '%v' got '%v'", wants[i], got)

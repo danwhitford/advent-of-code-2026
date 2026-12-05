@@ -7,9 +7,7 @@ import (
 	"log"
 )
 
-type Day3 struct{}
-
-func (d Day3) Part1(r io.Reader, w io.Writer) {
+func Day3Part1(r io.Reader, w io.Writer) {
 	grid_scanner := bufio.NewScanner(r)
 	var grid_slice [][]byte
 	for grid_scanner.Scan() {
@@ -61,7 +59,7 @@ func log_square(size int, x1, y1, x2, y2, x3, y3, x4, y4 int) {
 	fmt.Println("====")
 }
 
-func (d Day3) Part2(r io.Reader, w io.Writer) {
+func Day3Part2(r io.Reader, w io.Writer) {
 	grid_scanner := bufio.NewScanner(r)
 	var grid_slice [][]byte
 	for grid_scanner.Scan() {

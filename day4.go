@@ -8,8 +8,6 @@ import (
 	"strings"
 )
 
-type Day4 struct{}
-
 var colours = []byte("roygbv")
 
 func RepeatsWithPartial(s string, pattern string) bool {
@@ -90,7 +88,7 @@ func SmallestPattern(barcode string) int {
 	return len(barcode)
 }
 
-func (d Day4) Part1(r io.Reader, w io.Writer) {
+func Day4Part1(r io.Reader, w io.Writer) {
 	scanner := bufio.NewScanner(r)
 	total := 0
 	for scanner.Scan() {
@@ -99,7 +97,7 @@ func (d Day4) Part1(r io.Reader, w io.Writer) {
 	fmt.Fprintf(w, "%d\n", total)
 }
 
-func (d Day4) Part2(r io.Reader, w io.Writer) {
+func Day4Part2(r io.Reader, w io.Writer) {
 	barcode, err := io.ReadAll(r)
 	if err != nil {
 		panic(err)
