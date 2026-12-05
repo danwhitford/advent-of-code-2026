@@ -9,9 +9,7 @@ import (
 	"strconv"
 )
 
-type Day1 struct{}
-
-func (d Day1) Part1(r io.Reader, w io.Writer) {
+func Day1Part1(r io.Reader, w io.Writer) {
 	ids := make(map[int]*int)
 	bufin := bufio.NewScanner(r)
 	for bufin.Scan() {
@@ -45,7 +43,7 @@ func (d Day1) Part1(r io.Reader, w io.Writer) {
 	fmt.Fprintln(w, id_keys[0]*id_keys[1]*id_keys[2])
 }
 
-func (d Day1) Part2(r io.Reader, w io.Writer) {
+func Day1Part2(r io.Reader, w io.Writer) {
 	ids := make(map[int]*int)
 	bufin := bufio.NewScanner(r)
 	for bufin.Scan() {

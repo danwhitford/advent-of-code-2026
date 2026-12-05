@@ -1,7 +1,6 @@
-package main_test
+package main
 
 import (
-	aoc "advent-of-code-2026"
 	"bufio"
 	"bytes"
 	"strings"
@@ -31,8 +30,8 @@ func TestEval(t *testing.T) {
 
 	for _, t2 := range examples {
 		br := bufio.NewReader(strings.NewReader(t2.code))
-		i, _ := aoc.NextInstruction(br)
-		got := aoc.Eval([]aoc.Instruction{i}, t2.val)
+		i, _ := NextInstruction(br)
+		got := Eval([]Instruction{i}, t2.val)
 		if got != t2.want {
 			t.Fatalf("[%s] want %v but got %v", t2.code, t2.want, got)
 		}
@@ -51,8 +50,8 @@ func TestEval2(t *testing.T) {
 
 	for _, t2 := range examples {
 		br := bufio.NewReader(strings.NewReader(t2.code))
-		i, _ := aoc.NextInstruction(br)
-		got := aoc.EvalSingle(i, t2.val)
+		i, _ := NextInstruction(br)
+		got := EvalSingle(i, t2.val)
 		if got != t2.want {
 			t.Fatalf("[%s] want %v but got %v", t2.code, t2.want, got)
 		}
@@ -72,11 +71,11 @@ func TestEval_Multi(t *testing.T) {
 
 	for _, t2 := range examples {
 		br := bufio.NewReader(strings.NewReader(t2.code))
-		var instructions []aoc.Instruction
-		for instruction, hasNext := aoc.NextInstruction(br); hasNext; instruction, hasNext = aoc.NextInstruction(br) {
+		var instructions []Instruction
+		for instruction, hasNext := NextInstruction(br); hasNext; instruction, hasNext = NextInstruction(br) {
 			instructions = append(instructions, instruction)
 		}
-		got := aoc.Eval(instructions, 0)
+		got := Eval(instructions, 0)
 		if got != t2.want {
 			t.Fatalf("[%s] want %v but got %v", t2.code, t2.want, got)
 		}
@@ -87,8 +86,7 @@ func TestDay5Part1(t *testing.T) {
 	in := "[9] [*9] [/2] [1->9] [oct] [bksp]"
 	r := strings.NewReader(in)
 	var w bytes.Buffer
-	var d aoc.Day5
-	d.Part1(r, &w)
+	Day5Part1(r, &w)
 	got := w.String()
 	if got != "4268\n" {
 		t.Fatalf("want 4268 got %s", got)
@@ -99,8 +97,7 @@ func TestDay5Part2(t *testing.T) {
 	in := "[9] [*9] [/2] [1->9] [oct] [bksp]"
 	r := strings.NewReader(in)
 	var w bytes.Buffer
-	var d aoc.Day5
-	d.Part2(r, &w)
+	Day5Part2(r, &w)
 	got := w.String()
 	if got != "35332647\n" {
 		t.Fatalf("want 35332647 got %s", got)

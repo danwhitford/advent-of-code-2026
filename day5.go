@@ -10,8 +10,6 @@ import (
 	"strings"
 )
 
-type Day5 struct{}
-
 type Op byte
 
 const (
@@ -232,7 +230,7 @@ func EvalSingle(intstr Instruction, initial int) int {
 	return tmp
 }
 
-func (d Day5) Part1(r io.Reader, w io.Writer) {
+func Day5Part1(r io.Reader, w io.Writer) {
 	br := bufio.NewReader(r)
 	var instructions []Instruction
 	for instruction, hasNext := NextInstruction(br); hasNext; instruction, hasNext = NextInstruction(br) {
@@ -265,7 +263,7 @@ func GetNextPresses(state int, instructions []Instruction) []int {
 	return states
 }
 
-func (d Day5) Part2(r io.Reader, w io.Writer) {
+func Day5Part2(r io.Reader, w io.Writer) {
 	br := bufio.NewReader(r)
 	var instructions []Instruction
 	for instruction, hasNext := NextInstruction(br); hasNext; instruction, hasNext = NextInstruction(br) {

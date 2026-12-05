@@ -8,27 +8,28 @@ import (
 	"sort"
 )
 
-type Day2 struct {
+type walker struct {
 	curr        int
 	steps_taken int
 }
 
 var waypoints = []byte("roygbv")
 
-func (d *Day2) step() {
+func (d *walker) step() {
 	d.curr += 1
 	d.curr %= len(waypoints)
 	d.steps_taken += 1
 }
 
-func (d *Day2) walk_to(to byte) {
+func (d *walker) walk_to(to byte) {
 	d.step()
 	for waypoints[d.curr] != to {
 		d.step()
 	}
 }
 
-func (d Day2) Part1(r io.Reader, w io.Writer) {
+func Day2Part1(r io.Reader, w io.Writer) {
+	var d walker
 	route, err := io.ReadAll(r)
 	if err != nil {
 		log.Fatal(err)
@@ -56,7 +57,8 @@ func find_step_dist(from byte, to byte) int {
 	return steps
 }
 
-func (d Day2) Part2(r io.Reader, w io.Writer) {
+func Day2Part2(r io.Reader, w io.Writer) {
+	var d walker
 	route, err := io.ReadAll(r)
 	if err != nil {
 		log.Fatal(err)

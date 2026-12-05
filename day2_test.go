@@ -1,7 +1,6 @@
-package main_test
+package main
 
 import (
-	aoc "advent-of-code-2026"
 	"bytes"
 	"strings"
 	"testing"
@@ -23,8 +22,7 @@ func TestDay2Part1(t *testing.T) {
 	for i, route := range routes {
 		in := strings.NewReader(route)
 		var out bytes.Buffer
-		var d aoc.Day2
-		d.Part1(in, &out)
+		Day2Part1(in, &out)
 		got, err := out.ReadString('\n')
 		if err != nil {
 			t.Fatalf("got error in test. %v", err)
@@ -51,8 +49,7 @@ func TestDay2Part2(t *testing.T) {
 	for i, route := range routes {
 		in := strings.NewReader(route)
 		var out bytes.Buffer
-		var d aoc.Day2
-		d.Part2(in, &out)
+		Day2Part2(in, &out)
 		got, err := out.ReadString('\n')
 		if err != nil {
 			t.Fatal(err)

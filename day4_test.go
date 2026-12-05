@@ -1,7 +1,6 @@
-package main_test
+package main
 
 import (
-	aoc "advent-of-code-2026"
 	"bytes"
 	"os"
 	"strings"
@@ -27,7 +26,7 @@ func TestDay4Part1(t *testing.T) {
 	}
 
 	for i, ex := range examples {
-		got := aoc.SmallestPattern(ex)
+		got := SmallestPattern(ex)
 		if got != wants[i] {
 			t.Fatalf("%v: want '%v' got '%v'", ex, wants[i], got)
 		}
@@ -42,9 +41,8 @@ func TestDay4Part1_RealInput(t *testing.T) {
 		}
 		t.Fatal(err)
 	}
-	var d aoc.Day4
 	var w bytes.Buffer
-	d.Part1(r, &w)
+	Day4Part1(r, &w)
 	got := w.String()
 	if got != "8046\n" {
 		t.Fatalf("want '8046' got '%v'", got)
@@ -54,7 +52,7 @@ func TestDay4Part1_RealInput(t *testing.T) {
 func TestRepeatsWithPartial(t *testing.T) {
 	barcode := "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
 	pattern := "rrovbrgogryybvro"
-	if !aoc.RepeatsWithPartial(barcode, pattern) {
+	if !RepeatsWithPartial(barcode, pattern) {
 		t.Fatal("Shuold be true!")
 	}
 }
@@ -76,8 +74,7 @@ b?g??
 ?r??v?r`
 	r := strings.NewReader(barcodes)
 	var w bytes.Buffer
-	var d aoc.Day4
-	d.Part2(r, &w)
+	Day4Part2(r, &w)
 	got := w.String()
 	if got != "16\n" {
 		t.Fatalf("want '16' got '%v'", got)
