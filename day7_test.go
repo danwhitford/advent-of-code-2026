@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"errors"
 	"os"
-	"slices"
 	"strings"
 	"testing"
 )
@@ -20,21 +19,21 @@ D is between E and B`
 
 func TestDay7Parse(t *testing.T) {
 	table := parse(strings.NewReader(day7In))
-	want := map[string][]expr{
-		"A":      {{op: eq, val: point{10606, 13707}}},
-		"B":      {{op: add, val: point{17, -161}, left: "A"}},
-		"C":      {{op: add, val: point{-91, 60}, left: "D"}},
-		"D":      {{op: avg, left: "E", right: "B"}},
-		"E":      {{op: eq, val: point{10379, 13888}}},
-		"F":      {{op: eq, val: point{9960, 13817}}},
-		"G":      {{op: add, val: point{0, 0}, left: "H"}},
-		"SHOVEL": {{op: avg, left: "F", right: "C"}},
+	want := map[string]expr{
+		"A":      {op: eq, val: point{10606, 13707}},
+		"B":      {op: add, val: point{17, -161}, left: "A"},
+		"C":      {op: add, val: point{-91, 60}, left: "D"},
+		"D":      {op: avg, left: "E", right: "B"},
+		"E":      {op: eq, val: point{10379, 13888}},
+		"F":      {op: eq, val: point{9960, 13817}},
+		"G":      {op: add, val: point{0, 0}, left: "H"},
+		"SHOVEL": {op: avg, left: "F", right: "C"},
 	}
 	if len(table) != len(want) {
 		t.Fatalf("want %d entries, got %d: %+v", len(want), len(table), table)
 	}
 	for k, w := range want {
-		if got, ok := table[k]; !ok || !slices.Equal(got, w) {
+		if got, ok := table[k]; !ok || got != w {
 			t.Errorf("%s: want %+v, got %+v (present=%v)", k, w, got, ok)
 		}
 	}
