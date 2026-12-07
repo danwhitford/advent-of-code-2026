@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"errors"
+	"os"
 	"strings"
 	"testing"
 )
@@ -25,6 +27,7 @@ func TestDay7Parse(t *testing.T) {
 		"E":      {op: eq, val: point{10379, 13888}},
 		"F":      {op: eq, val: point{9960, 13817}},
 		"G":      {op: add, val: point{0, 0}, left: "H"},
+		"H":      {op: add, val: point{0, 0}, left: "G"},
 		"SHOVEL": {op: avg, left: "F", right: "C"},
 	}
 	if len(table) != len(want) {
@@ -78,10 +81,10 @@ func TestDay7EvalUnknownPanics(t *testing.T) {
 	table := parse(strings.NewReader(day7In))
 	defer func() {
 		if recover() == nil {
-			t.Fatal("expected panic evaluating G (depends on undefined H)")
+			t.Fatal("expected panic evaluating Z (not in input)")
 		}
 	}()
-	eval("G", table, map[string]point{})
+	eval("Z", table, map[string]point{})
 }
 
 func TestDay7Part1(t *testing.T) {
@@ -90,6 +93,23 @@ func TestDay7Part1(t *testing.T) {
 	got := strings.TrimSpace(w.String())
 	if got != "10185,13797" {
 		t.Fatalf("want '10185,13797' got '%v'", got)
+	}
+}
+
+func TestDay7Part2_Real(t *testing.T) {
+	f, err := os.Open("inputs/day7")
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			t.Skip("Skipping day 7 real test as input isn't present")
+		} else {
+			t.Fatal(err)
+		}
+	}
+	var w bytes.Buffer
+	Day7Part1(f, &w)
+	got := strings.TrimSpace(w.String())
+	if got != "19959,11185" {
+		t.Fatalf("want '19959,11185' got '%v'", got)
 	}
 }
 

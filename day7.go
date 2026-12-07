@@ -32,11 +32,12 @@ func parsePoint(s string) point {
 		if err != nil {
 			panic(err)
 		}
-		if i == 0 {
+		switch i {
+		case 0:
 			point.x = d
-		} else if i == 1 {
+		case 1:
 			point.y = d
-		} else {
+		default:
 			panic("too many parts")
 		}
 	}
@@ -50,26 +51,38 @@ func parse(r io.Reader) map[string]expr {
 	for scanner.Scan() {
 		fields := strings.Split(scanner.Text(), " ")
 		location := fields[0]
-		var expr expr
+		var ex expr
 
 		switch {
 		case fields[2] == "at":
-			expr.op = eq
-			expr.val = parsePoint(fields[3])
+			ex.op = eq
+			ex.val = parsePoint(fields[3])
 		case fields[2] == "between":
-			expr.op = avg
-			expr.left = fields[3]
-			expr.right = fields[5]
+			ex.op = avg
+			ex.left = fields[3]
+			ex.right = fields[5]
 		case fields[2][0] == '+', fields[2][0] == '-':
-			expr.op = add
-			expr.val = parsePoint(fields[2])
-			expr.left = fields[4]
+			ex.op = add
+			ex.val = parsePoint(fields[2])
+			ex.left = fields[4]
+
+			// ex2, prs := table[ex.left]
+			// if !prs {
+			// 	ex2.op = add
+			// 	ex2.val = point{-ex.val.x, -ex.val.y}
+			// 	ex2.left = location
+			// 	table[ex.left] = ex2
+			// } else if ex2.op == add {
+			// 	ex2.right = location
+			// 	table[ex.left] = ex2
+			// }
+
 		default:
 			log.Fatalf("cant exprer %v", fields)
 
 		}
 
-		table[location] = expr
+		table[location] = ex
 	}
 
 	return table
@@ -82,6 +95,7 @@ func eval(target string, table map[string]expr, solved map[string]point) point {
 	}
 	expr, prs := table[target]
 	if !prs {
+		log.Printf("NOT IN TABLE '%s'\n", target)
 		panic("what is this")
 	}
 
@@ -90,6 +104,16 @@ func eval(target string, table map[string]expr, solved map[string]point) point {
 	case eq:
 		point = expr.val
 	case add:
+		// var move_target string
+		// log.Printf("LOOKING UP %s\n", target)
+		// log.Println(table[expr.left])
+		// log.Println(table[expr.right])
+		// if expr.left == target {
+		// 	move_target = expr.right
+		// } else {
+		// 	move_target = expr.left
+		// }
+		// from := eval(move_target, table, solved)
 		from := eval(expr.left, table, solved)
 		p := expr.val
 		from.x += p.x
@@ -115,4 +139,9 @@ func Day7Part1(r io.Reader, w io.Writer) {
 	fmt.Fprintf(w, "%d,%d\n", p.x, p.y)
 }
 
-func Day7Part2(r io.Reader, w io.Writer) {}
+func Day7Part2(r io.Reader, w io.Writer) {
+	table := parse(r)
+	solved := make(map[string]point)
+	p := eval("X", table, solved)
+	fmt.Fprintf(w, "%d,%d\n", p.x, p.y)
+}
