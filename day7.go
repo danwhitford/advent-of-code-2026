@@ -68,12 +68,6 @@ func parse(r io.Reader) map[string][]expr {
 			ex.val = parsePoint(fields[2])
 			ex.left = fields[4]
 
-			var ex2 expr
-			ex2.op = add
-			ex2.val = point{-ex.val.x, -ex.val.y}
-			ex2.left = location
-			table[ex.left] = append(table[ex.left], ex2)
-
 		default:
 			log.Fatalf("cant exprer %v", fields)
 
@@ -85,29 +79,20 @@ func parse(r io.Reader) map[string][]expr {
 	return table
 }
 
-func eval(target string, table map[string][]expr, solved map[string]point) (point, bool) {
-	return evalPath(target, table, solved, map[string]bool{})
-}
-
 // evalPath resolves target by trying each of its expressions in turn.
 // visiting holds the nodes on the current recursion path; reaching one of
 // them again is a cycle, so that path fails and the next expression is tried.
-func evalPath(target string, table map[string][]expr, solved map[string]point, visiting map[string]bool) (point, bool) {
+func eval(target string, table map[string][]expr, solved map[string]point) point {
 	cached, prs := solved[target]
 	if prs {
-		return cached, true
+		return cached
 	}
-	if visiting[target] {
-		return point{}, false
-	}
+
 	exprs, prs := table[target]
 	if !prs {
 		log.Printf("NOT IN TABLE '%s'\n", target)
-		return point{}, false
+		return point{}
 	}
-
-	visiting[target] = true
-	defer delete(visiting, target)
 
 	var pnt point
 	for _, used_expr := range exprs {
@@ -115,38 +100,30 @@ func evalPath(target string, table map[string][]expr, solved map[string]point, v
 		case eq:
 			pnt = used_expr.val
 		case add:
-			from, ok := evalPath(used_expr.left, table, solved, visiting)
-			if !ok {
-				continue
-			}
+			from := eval(used_expr.left, table, solved)
 			p := used_expr.val
 			from.x += p.x
 			from.y += p.y
 			pnt = from
 		case avg:
-			lp, ok := evalPath(used_expr.left, table, solved, visiting)
-			if !ok {
-				continue
-			}
-			rp, ok := evalPath(used_expr.right, table, solved, visiting)
-			if !ok {
-				continue
-			}
+			lp := eval(used_expr.left, table, solved)
+			rp := eval(used_expr.right, table, solved)
+		
 			pnt.x = (lp.x + rp.x) / 2
 			pnt.y = (lp.y + rp.y) / 2
 		default:
 			panic("what expr?")
 		}
 		solved[target] = pnt
-		return pnt, true
+		return pnt
 	}
-	return point{}, false
+	return point{}
 }
 
 func Day7Part1(r io.Reader, w io.Writer) {
 	table := parse(r)
 	solved := make(map[string]point)
-	p, _ := eval("SHOVEL", table, solved)
+	p  := eval("SHOVEL", table, solved)
 	fmt.Fprintf(w, "%d,%d\n", p.x, p.y)
 }
 

@@ -21,14 +21,13 @@ D is between E and B`
 func TestDay7Parse(t *testing.T) {
 	table := parse(strings.NewReader(day7In))
 	want := map[string][]expr{
-		"A":      {{op: eq, val: point{10606, 13707}}, {op: add, val: point{-17, 161}, left: "B"}},
+		"A":      {{op: eq, val: point{10606, 13707}}},
 		"B":      {{op: add, val: point{17, -161}, left: "A"}},
 		"C":      {{op: add, val: point{-91, 60}, left: "D"}},
-		"D":      {{op: add, val: point{91, -60}, left: "C"}, {op: avg, left: "E", right: "B"}},
+		"D":      {{op: avg, left: "E", right: "B"}},
 		"E":      {{op: eq, val: point{10379, 13888}}},
 		"F":      {{op: eq, val: point{9960, 13817}}},
 		"G":      {{op: add, val: point{0, 0}, left: "H"}},
-		"H":      {{op: add, val: point{0, 0}, left: "G"}},
 		"SHOVEL": {{op: avg, left: "F", right: "C"}},
 	}
 	if len(table) != len(want) {
@@ -60,7 +59,7 @@ func TestDay7Eval(t *testing.T) {
 		{"SHOVEL", point{10185, 13797}},
 	}
 	for _, c := range cases {
-		if got, _ := eval(c.name, table, solved); got != c.want {
+		if got  := eval(c.name, table, solved); got != c.want {
 			t.Errorf("%s: want %v, got %v", c.name, c.want, got)
 		}
 	}
@@ -73,29 +72,10 @@ func TestDay7Eval(t *testing.T) {
 func TestDay7EvalUsesCache(t *testing.T) {
 	table := parse(strings.NewReader(day7In))
 	solved := map[string]point{"A": {0, 0}}
-	got, _ := eval("B", table, solved)
+	got  := eval("B", table, solved)
 	want := point{17, -161}
 	if got != want {
 		t.Fatalf("want %v (from cached A), got %v", want, got)
-	}
-}
-
-func TestDay7EvalUnknownFails(t *testing.T) {
-	table := parse(strings.NewReader(day7In))
-	if _, ok := eval("Z", table, map[string]point{}); ok {
-		t.Fatal("expected evaluating Z (not in input) to fail")
-	}
-}
-
-func TestDay7EvalCycleFails(t *testing.T) {
-	table := parse(strings.NewReader(day7In))
-	solved := map[string]point{}
-	// G and H only point at each other, so neither can be resolved.
-	if _, ok := eval("G", table, solved); ok {
-		t.Fatal("expected G (cycle with H) to fail")
-	}
-	if _, ok := solved["G"]; ok {
-		t.Error("failed G should not be cached")
 	}
 }
 
