@@ -46,8 +46,8 @@ func parsePoint(s string) point {
 	return point
 }
 
-func parse(r io.Reader) map[string][]expr {
-	table := make(map[string][]expr)
+func parse(r io.Reader) map[string]expr {
+	table := make(map[string]expr)
 
 	scanner := bufio.NewScanner(r)
 	for scanner.Scan() {
@@ -73,7 +73,7 @@ func parse(r io.Reader) map[string][]expr {
 
 		}
 
-		table[location] = append(table[location], ex)
+		table[location] = ex
 	}
 
 	return table
@@ -82,48 +82,45 @@ func parse(r io.Reader) map[string][]expr {
 // evalPath resolves target by trying each of its expressions in turn.
 // visiting holds the nodes on the current recursion path; reaching one of
 // them again is a cycle, so that path fails and the next expression is tried.
-func eval(target string, table map[string][]expr, solved map[string]point) point {
+func eval(target string, table map[string]expr, solved map[string]point) point {
 	cached, prs := solved[target]
 	if prs {
 		return cached
 	}
 
-	exprs, prs := table[target]
+	expr, prs := table[target]
 	if !prs {
 		log.Printf("NOT IN TABLE '%s'\n", target)
 		return point{}
 	}
 
 	var pnt point
-	for _, used_expr := range exprs {
-		switch used_expr.op {
-		case eq:
-			pnt = used_expr.val
-		case add:
-			from := eval(used_expr.left, table, solved)
-			p := used_expr.val
-			from.x += p.x
-			from.y += p.y
-			pnt = from
-		case avg:
-			lp := eval(used_expr.left, table, solved)
-			rp := eval(used_expr.right, table, solved)
-		
-			pnt.x = (lp.x + rp.x) / 2
-			pnt.y = (lp.y + rp.y) / 2
-		default:
-			panic("what expr?")
-		}
-		solved[target] = pnt
-		return pnt
+	switch expr.op {
+	case eq:
+		pnt = expr.val
+	case add:
+		from := eval(expr.left, table, solved)
+		p := expr.val
+		from.x += p.x
+		from.y += p.y
+		pnt = from
+	case avg:
+		lp := eval(expr.left, table, solved)
+		rp := eval(expr.right, table, solved)
+
+		pnt.x = (lp.x + rp.x) / 2
+		pnt.y = (lp.y + rp.y) / 2
+	default:
+		panic("what expr?")
 	}
-	return point{}
+	solved[target] = pnt
+	return pnt
 }
 
 func Day7Part1(r io.Reader, w io.Writer) {
 	table := parse(r)
 	solved := make(map[string]point)
-	p  := eval("SHOVEL", table, solved)
+	p := eval("SHOVEL", table, solved)
 	fmt.Fprintf(w, "%d,%d\n", p.x, p.y)
 }
 
