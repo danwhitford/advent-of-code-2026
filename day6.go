@@ -8,6 +8,8 @@ import (
 	"math"
 	"strconv"
 	"strings"
+
+	"advent-of-code-2026/claudeassist"
 )
 
 type graph struct {
@@ -175,46 +177,6 @@ func locate(adj map[int][]int, known map[int]point, target int) []point {
 	return candidates
 }
 
-func filterByCorners(adj map[int][]int, known map[int]point, target int, cands []point) []point {
-	signs := [][2]int{{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}
-
-	var corners []map[int]int
-	for n, nbs := range adj {
-		if len(nbs) == 2 {
-			corners = append(corners, bfs_distances(adj, n))
-		}
-	}
-
-	var out []point
-	for _, p := range cands {
-		ok := true
-		for _, dc := range corners {
-			fits := false
-			for _, s := range signs {
-				all := true
-				for k, q := range known {
-					if dc[target]-dc[k] != s[0]*(p.x-q.x)+s[1]*(p.y-q.y) {
-						all = false
-						break
-					}
-				}
-				if all {
-					fits = true
-					break
-				}
-			}
-			if !fits {
-				ok = false
-				break
-			}
-		}
-		if ok {
-			out = append(out, p)
-		}
-	}
-	return out
-}
-
 func Day6Part2(r io.Reader, w io.Writer) {
 	g := parse_graph(r)
 
@@ -227,6 +189,17 @@ func Day6Part2(r io.Reader, w io.Writer) {
 		3: {56, 35},
 	}
 	point := locate(adj, known, 2026)
-	rightOne := filterByCorners(adj, known, 2026, point)
+
+	// FilterByCorners lives in claudeassist and uses that package's Point
+	// type, so convert to it. Its result prints the same way as []point.
+	caKnown := make(map[int]claudeassist.Point, len(known))
+	for n, p := range known {
+		caKnown[n] = claudeassist.Point{X: p.x, Y: p.y}
+	}
+	caCands := make([]claudeassist.Point, len(point))
+	for i, p := range point {
+		caCands[i] = claudeassist.Point{X: p.x, Y: p.y}
+	}
+	rightOne := claudeassist.FilterByCorners(adj, caKnown, 2026, caCands)
 	fmt.Fprintln(w, rightOne)
 }
