@@ -44,8 +44,8 @@ func parsePoint(s string) point {
 	return point
 }
 
-func parse(r io.Reader) map[string]expr {
-	table := make(map[string]expr)
+func parse(r io.Reader) map[string][]expr {
+	table := make(map[string][]expr)
 
 	scanner := bufio.NewScanner(r)
 	for scanner.Scan() {
@@ -82,13 +82,13 @@ func parse(r io.Reader) map[string]expr {
 
 		}
 
-		table[location] = ex
+		table[location] = append(table[location], ex)
 	}
 
 	return table
 }
 
-func eval(target string, table map[string]expr, solved map[string]point) point {
+func eval(target string, table map[string][]expr, solved map[string]point) point {
 	cached, prs := solved[target]
 	if prs {
 		return cached
@@ -100,9 +100,10 @@ func eval(target string, table map[string]expr, solved map[string]point) point {
 	}
 
 	var point point
-	switch expr.op {
+	used_expr := expr[0]
+	switch expr[0].op {
 	case eq:
-		point = expr.val
+		point = used_expr.val
 	case add:
 		// var move_target string
 		// log.Printf("LOOKING UP %s\n", target)
@@ -114,14 +115,14 @@ func eval(target string, table map[string]expr, solved map[string]point) point {
 		// 	move_target = expr.left
 		// }
 		// from := eval(move_target, table, solved)
-		from := eval(expr.left, table, solved)
-		p := expr.val
+		from := eval(used_expr.left, table, solved)
+		p := used_expr.val
 		from.x += p.x
 		from.y += p.y
 		point = from
 	case avg:
-		lp := eval(expr.left, table, solved)
-		rp := eval(expr.right, table, solved)
+		lp := eval(used_expr.left, table, solved)
+		rp := eval(used_expr.right, table, solved)
 		point.x = (lp.x + rp.x) / 2
 		point.y = (lp.y + rp.y) / 2
 	default:
