@@ -1,7 +1,5 @@
 package main
 
-package main
-
 import (
 	"bufio"
 	"fmt"
@@ -18,8 +16,6 @@ const (
 	add
 	avg
 )
-
-type point struct{ x, y int }
 
 type expr struct {
 	op    opcode
@@ -113,18 +109,10 @@ func eval(target string, table map[string]expr, solved map[string]point) point {
 }
 
 func Day7Part1(r io.Reader, w io.Writer) {
-  	table := parse(r)
-	//for k, v := range table {
-	//	fmt.Printf("%+s: %+v\n", k, v)
-	//}
-
+	table := parse(r)
 	solved := make(map[string]point)
 	p := eval("SHOVEL", table, solved)
-	fmt.Println(p)
-
-	//for k, v := range solved {
-	//	fmt.Printf("%+s: %+v\n", k, v)
-	//}
+	fmt.Fprintf(w, "%d,%d\n", p.x, p.y)
 }
 
 func Day7Part2(r io.Reader, w io.Writer) {}
